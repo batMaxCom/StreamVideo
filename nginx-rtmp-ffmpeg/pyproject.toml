@@ -1,0 +1,68 @@
+[tool.poetry]
+name = "auth"
+version = "0.1.0"
+description = ""
+authors = ["batMaxCom <batmaxcom000@gmail.com>"]
+readme = ""
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pydantic = {extras = ["crypto"], version = "^2.9.2"}
+fastapi = {extras = ["standart"], version = "^0.115.0"}
+bcrypt = "^4.2.0"
+pydantic-settings = "^2.5.2"
+sqlalchemy = "^2.0.35"
+alembic = "^1.13.3"
+asyncpg = "^0.29.0"
+pyyaml = "^6.0.2"
+uvicorn = "^0.31.0"
+python-multipart = "^0.0.12"
+pyjwt = {extras = ["crypto"], version = "^2.9.0"}
+
+
+[tool.poetry.group.test.dependencies]
+pytest = "^8.3.3"
+pytest-asyncio = "^0.24.0"
+aiosqlite = "^0.20.0"
+pytest-ordering = "^0.6"
+httpx = "^0.27.2"
+
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.8.0"
+flake8 = "^7.1.1"
+isort = {extras = ["colors"], version = "^5.13.2"}
+flake8-pyproject = "^1.2.3"
+pre-commit = "3.8.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+color = true
+line-length = 90
+target-version = ["py310", "py311"]
+include = '\.pyi?$'
+extend-exclude = '''
+    /(
+        | \.pytest_cache
+        | \.env.example
+        | \.env
+        | \__pycache__
+        | migrations
+    )/
+'''
+
+[tool.isort]
+profile = "black"
+color_output = true
+include_trailing_comma = true
+line_length = 90
+skip = ["migrations", "__init__.py", ".env", ".env.example"]
+
+[tool.flake8]
+exclude = ["migrations", ".git", "__pycache__", "__init__.py", ".env", ".env.example"]
+max-line-length = 90
+count = true
+ignore = ["F821", "E704", "W503"]

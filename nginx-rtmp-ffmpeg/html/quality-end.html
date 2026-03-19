@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HLS Плеер с выбором качества и перемоткой в конец для сокращения задержки</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        video {
+            width: 80%;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        select {
+            margin: 10px;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>HLS Плеер с выбором качества и перемоткой в конец для сокращения задержки</h1>
+    <video id="video" controls></video>
+    <br>
+    <label for="quality">Выберите качество:</label>
+    <select id="quality">
+        <option value="auto">Авто</option>
+        <!-- Качества будут добавляться динамически -->
+    </select>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script>
+        const video = document.getElementById('video');
+        const qualitySelect = document.getElementById('quality');
+        const hls = new Hls();
+
+        // URL вашего HLS потока
+        const streamUrl = 'http://localhost:8000/live/test.m3u8';
+
+        function setupPlayer() {
+            if (Hls.isSupported()) {
+                hls.loadSource(streamUrl);
+                hls.attachMedia(video);
+
+                hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                    // Добавляем опции качества в выпадающий список
+                    const levels = hls.levels;
+                    qualitySelect.innerHTML = '<option value="auto">Авто</option>';
+                    levels.forEach((level, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.text = `Качество ${index + 1} (${Math.round(level.height)}p)`;
+                        qualitySelect.add(option);
+                    });
+                });
+
+                qualitySelect.addEventListener('change', function () {
+                    const selectedIndex = parseInt(this.value, 10);
+                    if (selectedIndex === 'auto') {
+                        hls.currentLevel = -1; // Авто выбор
+                    } else {
+                        hls.currentLevel = selectedIndex; // Выбор конкретного уровня
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = streamUrl;
+            } else {
+                console.error('HLS не поддерживается.');
+            }
+
+            // Обработка события воспроизведения
+            video.addEventListener('play', function () {
+                // Перематываем в конец после начала воспроизведения
+                if (video.readyState >= 3) { // Если метаданные загружены
+                    video.currentTime = video.duration; // Перематываем в конец
+                }
+            });
+        }
+
+        // Инициализация плеера
+        setupPlayer();
+    </script>
+</body>
+</html>

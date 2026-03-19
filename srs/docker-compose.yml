@@ -1,0 +1,17 @@
+services:
+  srs:
+    image: ossrs/srs:6
+    container_name: srs_server
+    ports:
+      - "1935:1935"        # Порт для RTMP
+      - "8080:8080"        # Порт для HTTP сервера
+      - "8000:8000/udp"  # UDP порт для SRT 
+      - "1985:1985"
+    volumes:
+      # - ./conf/hls.conf:/usr/local/srs/conf/server.conf
+      # - ./conf/srt.conf:/usr/local/srs/conf/server.conf
+      - ./conf/rtc.conf:/usr/local/srs/conf/server.conf
+
+
+    command: ./objs/srs -c conf/server.conf
+    restart: unless-stopped
